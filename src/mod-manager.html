@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Prism — Gestionnaire de mods</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg: #0F0F1A; --bg-card: #1E1E32; --bg-hover: #26263E;
+      --border: #2E2E50; --accent: #8B7CF8; --text: #E8E8FF;
+      --text-muted: #8888B0; --text-dim: #44446A;
+      --success: #4ADE80; --danger: #F87171;
+    }
+    html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text);
+      font-family:'Inter', sans-serif; font-size:13px; -webkit-font-smoothing:antialiased; }
+
+    /* Titlebar */
+    .titlebar {
+      height: 38px; background: var(--bg); border-bottom: 1px solid #1C1C2E;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; -webkit-app-region: drag; flex-shrink: 0;
+    }
+    .titlebar-title { font-size:12px; font-weight:600; color:var(--text-muted); pointer-events:none; }
+    .titlebar-close {
+      width:28px; height:28px; border:none; background:transparent;
+      color:var(--text-muted); cursor:pointer; border-radius:6px;
+      display:flex; align-items:center; justify-content:center;
+      -webkit-app-region: no-drag; transition: background 0.15s, color 0.15s;
+    }
+    .titlebar-close:hover { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+    /* Layout */
+    .container { padding: 24px; height: calc(100% - 38px); display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+
+    /* Search */
+    .search-row { display: flex; gap: 10px; flex-shrink: 0; }
+    .search-input {
+      flex: 1; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; color: var(--text);
+      font-family: inherit; font-size: 13px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--text-dim); }
+    .btn {
+      padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 7px; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #A78BFA; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Status */
+    .status { font-size: 12px; color: var(--text-muted); flex-shrink: 0; min-height: 18px; }
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--success); }
+
+    /* Results */
+    .results { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .results::-webkit-scrollbar { width: 4px; }
+    .results::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .result-card {
+      background: var(--bg-card); border: 1px solid #212138;
+      border-radius: 12px; padding: 16px; cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .result-card:hover { border-color: rgba(139,124,248,0.3); transform: translateY(-1px); }
+    .result-card.selected { border-color: var(--accent); background: rgba(139,124,248,0.08); }
+
+    .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .result-name { font-size: 14px; font-weight: 700; }
+    .result-version { font-size: 10px; color: var(--text-dim); background: #111128; border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
+    .result-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+    .result-filename { font-family: monospace; font-size: 10px; color: var(--text-dim); margin-bottom: 12px; }
+
+    /* JSON block */
+    .json-block {
+      background: #0A0A14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: monospace; font-size: 11px; line-height: 1.6;
+      color: #A5B4FC; white-space: pre; overflow-x: auto; position: relative;
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: var(--accent); color: white; border: none;
+      border-radius: 6px; padding: 4px 10px; font-size: 10px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: background 0.15s;
+    }
+    .copy-btn:hover { background: #A78BFA; }
+    .copy-btn.copied { background: var(--success); color: #000; }
+
+    .loading-spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(139,124,248,0.3); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty { text-align: center; color: var(--text-dim); padding: 40px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="titlebar">
+  <span class="titlebar-title">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="margin-right:6px;vertical-align:middle">
+      <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke="#8B7CF8" stroke-width="2"/>
+    </svg>
+    Gestionnaire de mods — Prism
+  </span>
+  <button class="titlebar-close" onclick="window.electronManager.close()">
+    <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<div class="container">
+  <div class="search-row">
+    <input class="search-input" id="searchInput" placeholder="Nom du mod (ex: sodium, iris, jei...)" autofocus>
+    <button class="btn btn-primary" id="searchBtn" onclick="searchMod()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Chercher
+    </button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="results" id="results">
+    <div class="empty">Cherche un mod par son nom pour obtenir le bloc JSON à coller dans ton Gist</div>
+  </div>
+</div>
+
+<script>
+const { ipcRenderer } = require('electron');
+
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchMod();
+});
+
+function setStatus(msg, type = '') {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (type ? ' ' + type : '');
+}
+
+async function searchMod() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) return;
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Recherche...';
+  setStatus('Recherche en cours...');
+  document.getElementById('results').innerHTML = '';
+
+  const result = await ipcRenderer.invoke('mod-manager-search', query);
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Chercher`;
+
+  if (result.error) {
+    setStatus(result.error, 'error');
+    return;
+  }
+
+  if (result.results.length === 0) {
+    setStatus('Aucun résultat pour cette version.', 'error');
+    return;
+  }
+
+  setStatus(`${result.results.length} résultat${result.results.length > 1 ? 's' : ''} — clique sur un mod pour générer le bloc JSON`, 'success');
+
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+
+  result.results.forEach(mod => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.innerHTML = `
+      <div class="result-header">
+        <span class="result-name">${mod.name}</span>
+        <span class="result-version">${mod.version}</span>
+      </div>
+      <div class="result-desc">${mod.description}</div>
+      <div class="result-filename">${mod.filename}</div>
+      <div style="color:var(--text-dim);font-size:11px">Clique pour générer le JSON →</div>
+    `;
+    card.onclick = () => generateBlock(card, mod);
+    container.appendChild(card);
+  });
+}
+
+async function generateBlock(card, mod) {
+  document.querySelectorAll('.result-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+
+  const existing = card.querySelector('.json-block');
+  if (existing) return;
+
+  const loadingEl = document.createElement('div');
+  loadingEl.style.cssText = 'margin-top:12px;font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:8px';
+  loadingEl.innerHTML = '<span class="loading-spinner"></span> Téléchargement pour calcul du hash...';
+  card.appendChild(loadingEl);
+
+  const result = await ipcRenderer.invoke('mod-manager-hash', mod);
+  loadingEl.remove();
+
+  if (result.error) {
+    const errEl = document.createElement('div');
+    errEl.style.cssText = 'margin-top:10px;font-size:11px;color:var(--danger)';
+    errEl.textContent = 'Erreur : ' + result.error;
+    card.appendChild(errEl);
+    return;
+  }
+
+  const block = JSON.stringify(result.block, null, 2);
+
+  const wrapper = document.createElement('div');
+  wrapper.style.position = 'relative';
+  wrapper.style.marginTop = '12px';
+
+  const jsonEl = document.createElement('div');
+  jsonEl.className = 'json-block';
+  jsonEl.textContent = block;
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'copy-btn';
+  copyBtn.textContent = 'Copier';
+  copyBtn.onclick = (e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(block);
+    copyBtn.textContent = '✓ Copié !';
+    copyBtn.classList.add('copied');
+    setTimeout(() => { copyBtn.textContent = 'Copier'; copyBtn.classList.remove('copied'); }, 2000);
+  };
+
+  wrapper.appendChild(jsonEl);
+  wrapper.appendChild(copyBtn);
+  card.appendChild(wrapper);
+
+  // Mise à jour du texte indicateur
+  card.querySelector('[style*="Clique"]').textContent = '✓ Bloc généré — copie et colle dans ton Gist';
+  card.querySelector('[style*="Clique"]').style.color = 'var(--success)';
+}
+
+window.electronManager = {
+  close: () => ipcRenderer.send('mod-manager-close')
+};
+</script>
+</body>
+</html>

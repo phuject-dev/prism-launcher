@@ -1,0 +1,25 @@
+{
+  "id": "prism",
+  "name": "PRISM",
+  "description": "Serveur Minecraft communautaire",
+  "serverIp": "pipoudou3.aternos.me",
+  "mcVersion": "26.1.2",
+  "modLoader": "fabric",
+  "totalSize": 4658697,
+  "mods": [
+    {
+      "name": "Fabric API",
+      "filename": "fabric-api-0.149.1+26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/BLz7ETCw/fabric-api-0.149.1%2B26.1.2.jar",
+      "sha256": "0600d64398609e11d3566dd1335f03ed1b6905b484c8f6dd5a4b2e7319fd18e0",
+      "size": 2493299
+    },
+    {
+      "name": "Xaero's Minimap",
+      "filename": "xaerominimap-fabric-26.1.2-25.3.14.jar",
+      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/65OfA4xM/xaerominimap-fabric-26.1.2-25.3.14.jar",
+      "sha256": "2090cf7e800e693522d42f1bc22c61898dd925bd6750e85bcc851096a1eefe01",
+      "size": 2165398
+    }
+  ]
+}

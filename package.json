@@ -1,0 +1,58 @@
+{
+  "name": "prism-launcher",
+  "version": "1.0.0",
+  "description": "Prism Minecraft Server Launcher",
+  "main": "src/main.js",
+  "author": "Prism MC",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --debug",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cors": "^2.8.6",
+    "crypto-js": "^4.1.0"
+  },
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4",
+    "electron-reload": "^2.0.0-alpha.1"
+  },
+  "build": {
+    "appId": "fr.prism-mc.launcher",
+    "productName": "Prism Launcher",
+    "copyright": "Copyright © 2025 Prism MC",
+    "files": [
+      "src/**/*",
+      "!src/assets/icon.png"
+    ],
+    "extraMetadata": {
+      "main": "src/main.js"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "PrismLauncher-Setup-${version}.exe",
+      "signingHashAlgorithms": [],
+      "sign": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Prism Launcher",
+      "installerHeaderIcon": null,
+      "uninstallDisplayName": "Prism Launcher"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

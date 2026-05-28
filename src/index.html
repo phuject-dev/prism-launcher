@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prism Launcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Portal -->
+<div id="portal">
+  <canvas id="portalCanvas"></canvas>
+  <div class="portal-content">
+    <div class="portal-badge">Minecraft Server Launcher</div>
+    <h1 class="portal-title"><span class="portal-title-line">PRISM</span></h1>
+    <p class="portal-sub">Installe les mods. Rejoins le serveur.</p>
+    <button class="portal-btn" id="portalBtn" onclick="enterLauncher()">
+      <span class="portal-btn-text">Commencer</span>
+      <span class="portal-btn-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="portal-btn-shine"></span>
+    </button>
+    <p class="portal-version">v1.0.0</p>
+  </div>
+</div>
+
+<!-- Launcher -->
+<div class="launcher-container" id="launcherContainer" style="opacity:0;pointer-events:none;">
+
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <div class="titlebar-drag">
+      <div class="titlebar-logo">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#lg1)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="url(#lg1)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="url(#lg1)" stroke-width="2" stroke-linejoin="round"/>
+          <defs><linearGradient id="lg1" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#A78BFA"/><stop offset="1" stop-color="#60A5FA"/></linearGradient></defs>
+        </svg>
+        <span>Prism Launcher</span>
+      </div>
+    </div>
+    <div class="titlebar-controls">
+      <button class="ctrl-btn ctrl-min" onclick="windowControl('minimize')">
+        <svg width="10" height="1" viewBox="0 0 10 1"><rect width="10" height="1" fill="currentColor"/></svg>
+      </button>
+      <button class="ctrl-btn ctrl-max" onclick="windowControl('maximize')">
+        <svg width="9" height="9" viewBox="0 0 9 9"><rect x="0.5" y="0.5" width="8" height="8" rx="0.5" stroke="currentColor" fill="none"/></svg>
+      </button>
+      <button class="ctrl-btn ctrl-close" onclick="windowControl('close')">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="launcher-nav">
+    <button class="nav-btn" onclick="openExternal('https://boutique.prism-mc.fr')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Boutique
+    </button>
+    <button class="nav-btn" onclick="openExternal('https://vote.prism-mc.fr')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Voter
+    </button>
+    <button class="nav-btn" onclick="openExternal('https://prism-mc.fr')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" stroke="currentColor" stroke-width="2"/></svg>
+      Site web
+    </button>
+    <button class="nav-btn nav-btn--discord" onclick="openExternal('https://discord.gg/prism')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.056a19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
+      Discord
+    </button>
+  </nav>
+
+  <!-- Main -->
+  <div class="launcher-main">
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div class="hero-banner-bg"></div>
+      <div class="hero-banner-left">
+        <div class="hero-avatar">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="hero-title">PRISM</div>
+          <div class="hero-subtitle" id="serverDescription">Serveur Minecraft communautaire</div>
+        </div>
+      </div>
+      <div class="hero-banner-right">
+        <button class="ip-btn" id="ipCopyBtn" onclick="copyIP()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="2"/></svg>
+          <span id="ipText">pipoudou3.aternos.me</span>
+          <svg class="ip-check-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" style="display:none"><path d="M20 6L9 17l-5-5" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card stat-players">
+        <div class="stat-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value" id="playersCount">—</span>
+          <span class="stat-label">Joueurs en ligne</span>
+        </div>
+        <div class="stat-ping-dot" id="pingDot"></div>
+      </div>
+      <div class="stat-card stat-version">
+        <div class="stat-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polyline points="16 18 22 12 16 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value" id="versionCount">26.1.2</span>
+          <span class="stat-label">Version</span>
+        </div>
+      </div>
+      <div class="stat-card stat-mods">
+        <div class="stat-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value" id="modsCount">—</span>
+          <span class="stat-label">Mods</span>
+        </div>
+      </div>
+      <div class="stat-card stat-installed">
+        <div class="stat-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value" id="installedCount">—</span>
+          <span class="stat-label">Installé</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="launcher-body">
+
+      <!-- Left -->
+      <div class="launcher-left">
+        <div class="status-box" id="statusBox">Chargement...</div>
+        <div class="mods-panel" id="modsPanel" style="display:none">
+          <div class="panel-title" style="display:flex;align-items:center;justify-content:space-between">
+            <span>Mods du serveur</span>
+            <span id="manifestVersion" style="font-size:9px;font-weight:600;color:var(--text-dim);background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;padding:2px 7px;letter-spacing:0.05em"></span>
+          </div>
+          <div class="mods-list" id="modsList"></div>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="launcher-right">
+
+        <div class="installation-section" id="installationSection" style="display:none">
+          <div class="panel-title">Installation en cours</div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Global</span><span id="globalPercent">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="globalBar" style="width:0%"></div></div>
+            <div class="progress-sub" id="globalInfo">0 / 0 mods</div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Fichier courant</span><span id="filePercent">0%</span></div>
+            <div class="progress-track"><div class="progress-fill progress-fill--cyan" id="fileBar" style="width:0%"></div></div>
+            <div class="progress-sub" id="fileInfo">En attente...</div>
+          </div>
+        </div>
+
+        <div class="ready-state" id="readyState">
+          <div class="ready-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="ready-text">Prêt à installer</p>
+          <p class="ready-sub">Lance l'installation pour jouer</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-install" id="installBtn" onclick="startInstallation()" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Installer les mods
+          </button>
+          <button class="btn btn-play" id="launchBtn" disabled onclick="launchMinecraft()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polygon points="5,3 19,12 5,21" fill="currentColor"/></svg>
+            Jouer
+          </button>
+          <button class="btn btn-ghost" onclick="openModsFolder()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Error Modal -->
+<div class="modal" id="errorModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeErrorModal()">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="modal-icon modal-icon-error">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <h3>Erreur</h3>
+    <p id="errorMessage"></p>
+    <button class="btn btn-install" onclick="closeErrorModal()">Fermer</button>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal" id="successModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeSuccessModal()">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="modal-icon modal-icon-success">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3>Installation terminée !</h3>
+    <p id="successMessage">Les mods ont été installés avec succès.</p>
+    <button class="btn btn-install" onclick="closeSuccessModal()">Jouer maintenant</button>
+  </div>
+</div>
+
+<script src="portal.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
